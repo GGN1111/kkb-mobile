@@ -4,12 +4,13 @@ import { fontSize, minTouchSize, radius, spacing, useTheme } from '@/theme';
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'danger';
 };
 
 export function Button({ label, variant = 'primary', ...pressableProps }: Props) {
   const theme = useTheme();
   const isPrimary = variant === 'primary';
+  const textColor = { primary: theme.onPrimary, secondary: theme.text, danger: theme.danger };
 
   return (
     <Pressable
@@ -21,10 +22,9 @@ export function Button({ label, variant = 'primary', ...pressableProps }: Props)
           backgroundColor: isPrimary ? theme.primary : theme.surface,
           borderColor: isPrimary ? theme.primary : theme.border,
         },
+        pressableProps.disabled && styles.disabled,
       ])}>
-      <Text style={[styles.label, { color: isPrimary ? theme.onPrimary : theme.text }]}>
-        {label}
-      </Text>
+      <Text style={[styles.label, { color: textColor[variant] }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -39,5 +39,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  disabled: { opacity: 0.4 },
   label: { fontSize: fontSize.body, fontWeight: '600' },
 });

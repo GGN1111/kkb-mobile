@@ -28,7 +28,7 @@ export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 
 export const radius = { md: 12 };
 
-export const fontSize = { body: 16, title: 24 };
+export const fontSize = { small: 14, body: 16, heading: 18 };
 
 /** Smallest comfortable touch target. */
 export const minTouchSize = 48;

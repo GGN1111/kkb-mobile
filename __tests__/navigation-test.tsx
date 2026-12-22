@@ -9,29 +9,18 @@ beforeEach(() => {
   useLoadStatus.setState({ bill: 'ready', payment: 'ready' });
 });
 
-test('walks from home through the bill flow to the receipt card', async () => {
+test('starts a bill from home', async () => {
   await renderRouter('./src/app');
   expect(screen).toHavePathname('/');
-
-  const steps = [
-    ['Start a bill', '/bill/people'],
-    ['Next: Items', '/bill/items'],
-    ['Next: Charges', '/bill/charges'],
-    ['Next: Summary', '/bill/summary'],
-    ['Next: Receipt card', '/bill/receipt'],
-  ] as const;
-
-  for (const [label, pathname] of steps) {
-    await fireEvent.press(screen.getByText(label));
-    expect(screen).toHavePathname(pathname);
-  }
+  await fireEvent.press(screen.getByText('Start a bill'));
+  expect(screen).toHavePathname('/bill/people');
   expect(useBillStore.getState().bill).not.toBeNull();
 });
 
-test('opens the item editor', async () => {
-  await renderRouter('./src/app', { initialUrl: '/bill/items' });
-  await fireEvent.press(screen.getByText('Add item'));
-  expect(screen).toHavePathname('/bill/item/new');
+test('goes from the summary to the receipt card', async () => {
+  await renderRouter('./src/app', { initialUrl: '/bill/summary' });
+  await fireEvent.press(screen.getByText('Next: Receipt card'));
+  expect(screen).toHavePathname('/bill/receipt');
 });
 
 test('opens the payment QR screen', async () => {

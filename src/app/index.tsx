@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LinkButton } from '@/components/link-button';
 import { Screen } from '@/components/screen';
+import { confirmDelete } from '@/lib/confirm';
 import { useBillStore } from '@/store/bill-store';
 import { useLoadStatus } from '@/store/persistence';
 import { fontSize, useTheme } from '@/theme';
@@ -21,10 +22,12 @@ export default function HomeScreen() {
   };
 
   const confirmNewBill = () =>
-    Alert.alert('Start a new bill?', 'Your unfinished bill will be deleted.', [
-      { text: 'Keep current bill', style: 'cancel' },
-      { text: 'Delete and start new', style: 'destructive', onPress: startNewBill },
-    ]);
+    confirmDelete({
+      title: 'Start a new bill?',
+      message: 'Your unfinished bill will be deleted.',
+      confirmLabel: 'Delete and start new',
+      onConfirm: startNewBill,
+    });
 
   return (
     <Screen description="Split a restaurant bill fairly, down to the centavo.">

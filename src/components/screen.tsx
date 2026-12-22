@@ -15,6 +15,9 @@ export function Screen({ description, children }: Props) {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       style={{ backgroundColor: theme.background }}
       contentContainerStyle={[styles.content, { paddingBottom: bottomInset + spacing.lg }]}>
       <Text style={[styles.description, { color: theme.textMuted }]}>{description}</Text>
