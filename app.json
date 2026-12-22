@@ -8,7 +8,10 @@
     "scheme": "kkb",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "NSPhotoLibraryAddUsageDescription": "KKB saves receipt cards to your photos when you choose Save Image."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -31,6 +34,15 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "KKB opens your photos so you can choose your payment QR image.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],

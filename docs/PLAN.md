@@ -150,7 +150,7 @@ interface Bill {
   adjustment?: { personId: string; amount: Centavos }; // may be negative
 }
 
-interface PaymentProfile { displayName: string; qrImageUri?: string } // kept across bills
+interface PaymentProfile { displayName: string; qrFileName?: string } // kept across bills
 ```
 
 - Totals are **computed, never stored**, so they can't go stale.

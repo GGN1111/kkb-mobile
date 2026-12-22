@@ -112,10 +112,10 @@ test.each([
 });
 
 test('the payment profile is saved separately from the bill', async () => {
-  usePaymentStore.getState().updateProfile({ displayName: 'Ana', qrImageUri: 'file:///qr.png' });
+  usePaymentStore.getState().updateProfile({ displayName: 'Ana', qrFileName: 'qr.png' });
   store().startBill();
   expect(JSON.parse((await AsyncStorage.getItem('kkb-payment'))!)).toEqual({
-    state: { displayName: 'Ana', qrImageUri: 'file:///qr.png' },
+    state: { displayName: 'Ana', qrFileName: 'qr.png' },
     version: 1,
   });
 });

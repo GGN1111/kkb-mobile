@@ -5,7 +5,8 @@ import { deviceStorage, rejectUnknownVersion, trackLoading } from './persistence
 
 interface PaymentProfile {
   displayName: string;
-  qrImageUri?: string;
+  /** File name only: iOS can move the app folder between updates, so a full path would break. */
+  qrFileName?: string;
 }
 
 interface PaymentState extends PaymentProfile {
@@ -23,7 +24,7 @@ export const usePaymentStore = create<PaymentState>()(
       name: 'kkb-payment',
       version: 1,
       storage: deviceStorage<PaymentProfile>(),
-      partialize: ({ displayName, qrImageUri }) => ({ displayName, qrImageUri }),
+      partialize: ({ displayName, qrFileName }) => ({ displayName, qrFileName }),
       migrate: rejectUnknownVersion,
       onRehydrateStorage: trackLoading<PaymentState>('payment'),
     },
