@@ -79,11 +79,17 @@ describe('people', () => {
   test('sets a discount type and renames', async () => {
     addPeople('Ana');
     await open('/bill/people');
+    expect(screen.queryByLabelText('Name of Ana')).toBeNull();
+    await press('Edit Ana');
     await fireEvent.press(screen.getByLabelText('Discount for Ana: Senior'));
     await type('Name of Ana', 'Anna');
     expect(bill().people[0]).toMatchObject({ name: 'Anna', type: 'senior' });
     await type('Name of Anna', '');
     expect(bill().people[0]!.name).toBe('Anna');
+
+    await press('Edit Anna, Senior');
+    expect(screen.queryByLabelText('Name of Anna')).toBeNull();
+    expect(screen.getByText('Senior')).toBeTruthy();
   });
 
   test('asks before removing someone who shared an item', async () => {
@@ -91,8 +97,10 @@ describe('people', () => {
     const [ana] = addPeople('Ana', 'Ben');
     addItem({ [ana!]: 1 });
     await open('/bill/people');
+    await press('Edit Ben');
     await press('Remove Ben');
     expect(bill().people).toHaveLength(1);
+    await press('Edit Ana');
     await press('Remove Ana');
     expect(alert).toHaveBeenCalledTimes(1);
     expect(bill().people).toHaveLength(1);

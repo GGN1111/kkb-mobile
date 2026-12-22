@@ -1,9 +1,10 @@
 import type { Ref } from 'react';
 import { Image, StyleSheet, Text, View, type TextProps } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
+import { sceneFor } from '@/art/food-scenes';
 import { Avatar } from '@/components/avatar';
 import { FoodArt } from '@/components/food-art';
+import { TornEdge } from '@/components/torn-edge';
 import { chargeLines, itemLines, type BreakdownLine } from '@/features/bill/breakdown-lines';
 import type { Bill, BillResult, PersonBreakdown } from '@/lib/calc';
 import { formatPesos } from '@/lib/money';
@@ -31,13 +32,13 @@ export function ReceiptCard(props: Props) {
     // collapsable keeps this view in the native tree on Android, so it can be captured.
     <View ref={ref} collapsable={false} style={styles.card}>
       <View style={styles.header}>
-        <FoodArt />
+        <FoodArt scene={sceneFor(bill.id)} />
         <View>
           {restaurant !== '' && <CardText style={styles.title}>{restaurant}</CardText>}
           <CardText style={styles.subtitle}>{formatDateTime(bill.createdAt)}</CardText>
         </View>
       </View>
-      <TornEdge />
+      <TornEdge color={brand.leaf} />
 
       <View style={styles.people}>
         {result.people.map((breakdown, index) => {
@@ -94,17 +95,6 @@ function Details({ bill, breakdown }: { bill: Bill; breakdown: PersonBreakdown }
         </View>
       ))}
     </View>
-  );
-}
-
-/** The zigzag of a receipt torn off the roll. */
-function TornEdge() {
-  const teeth = 24;
-  const path = Array.from({ length: teeth }, (_, tooth) => `L${tooth * 10 + 5} 8L${tooth * 10 + 10} 0`);
-  return (
-    <Svg width="100%" height={9} viewBox={`0 0 ${teeth * 10} 8`} preserveAspectRatio="none">
-      <Path d={`M0 0${path.join('')}Z`} fill={brand.leaf} />
-    </Svg>
   );
 }
 

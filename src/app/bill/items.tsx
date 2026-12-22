@@ -12,6 +12,7 @@ import { Notice } from '@/components/notice';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { describeShares } from '@/features/bill/describe-shares';
+import { DishPicture } from '@/features/bill/dish-picture';
 import { withBill } from '@/features/bill/with-bill';
 import { itemsSubtotal, itemTotal, type Bill, type Item } from '@/lib/calc';
 import { formatPesos } from '@/lib/money';
@@ -79,32 +80,35 @@ function ItemRow({ item, bill }: { item: Item; bill: Bill }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Edit ${item.name}, ${total}, ${sharers ?? 'nobody assigned'}`}>
-        <View style={styles.item}>
-          <View style={styles.row}>
-            <AppText variant="strong" style={styles.name}>
-              {item.name}
-            </AppText>
-            <AppText variant="amount">{total}</AppText>
-          </View>
-          {item.quantity > 1 && (
-            <AppText variant="muted">
-              {item.quantity} × {formatPesos(item.unitPrice)}
-            </AppText>
-          )}
-          {sharers ? (
-            <View style={styles.sharers}>
-              <View style={styles.avatars}>
-                {avatars.slice(0, MAX_AVATARS).map(({ person, index }) => (
-                  <Avatar key={person.id} name={person.name} index={index} size={26} />
-                ))}
-              </View>
-              <AppText variant="muted" style={styles.name}>
-                {sharers}
+        <View style={styles.itemRow}>
+          <DishPicture name={item.name} />
+          <View style={styles.item}>
+            <View style={styles.row}>
+              <AppText variant="strong" style={styles.name}>
+                {item.name}
               </AppText>
+              <AppText variant="amount">{total}</AppText>
             </View>
-          ) : (
-            <AppText variant="danger">⚠ Nobody assigned</AppText>
-          )}
+            {item.quantity > 1 && (
+              <AppText variant="muted">
+                {item.quantity} × {formatPesos(item.unitPrice)}
+              </AppText>
+            )}
+            {sharers ? (
+              <View style={styles.sharers}>
+                <View style={styles.avatars}>
+                  {avatars.slice(0, MAX_AVATARS).map(({ person, index }) => (
+                    <Avatar key={person.id} name={person.name} index={index} size={26} />
+                  ))}
+                </View>
+                <AppText variant="muted" style={styles.name}>
+                  {sharers}
+                </AppText>
+              </View>
+            ) : (
+              <AppText variant="danger">⚠ Nobody assigned</AppText>
+            )}
+          </View>
         </View>
       </Pressable>
     </Link>
@@ -118,9 +122,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.md,
   },
-  item: { gap: spacing.xs },
+  itemRow: { flexDirection: 'row', gap: 12 },
+  item: { flex: 1, gap: spacing.xs },
   name: { flexShrink: 1 },
-  sharers: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  // A long list of names moves below the avatars instead of squeezing beside them.
+  sharers: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: spacing.sm,
+    rowGap: spacing.xs,
+  },
   avatars: { flexDirection: 'row', gap: 3 },
 });
 

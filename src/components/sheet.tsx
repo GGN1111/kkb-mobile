@@ -1,15 +1,10 @@
 import { Children, type PropsWithChildren } from 'react';
 import { StyleSheet } from 'react-native';
-import Animated, {
-  FadeInDown,
-  FadeOut,
-  LayoutAnimationConfig,
-  LinearTransition,
-} from 'react-native-reanimated';
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 
 import { radius, spacing, useTheme } from '@/theme';
 
-const resize = LinearTransition.duration(220);
+import { listMotion } from './list-motion';
 
 type Props = PropsWithChildren<{
   /** Milliseconds before a new row appears, for rows added while another screen is closing. */
@@ -22,15 +17,14 @@ type Props = PropsWithChildren<{
  */
 export function Sheet({ enterDelay = 0, children }: Props) {
   const theme = useTheme();
+  const motion = listMotion(enterDelay);
   return (
     <LayoutAnimationConfig skipEntering skipExiting>
-      <Animated.View layout={resize} style={[styles.sheet, { backgroundColor: theme.surface }]}>
+      <Animated.View layout={motion.layout} style={[styles.sheet, { backgroundColor: theme.surface }]}>
         {Children.map(children, (child, index) =>
           child ? (
             <Animated.View
-              entering={FadeInDown.duration(220).delay(enterDelay)}
-              exiting={FadeOut.duration(140)}
-              layout={resize}
+              {...motion}
               style={[styles.row, index > 0 && { borderTopWidth: 1, borderColor: theme.border }]}>
               {child}
             </Animated.View>

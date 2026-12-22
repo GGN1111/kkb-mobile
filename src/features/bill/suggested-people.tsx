@@ -7,9 +7,8 @@ import { haptics } from '@/lib/haptics';
 import { useBillStore } from '@/store/bill-store';
 import { minTouchSize, spacing, useTheme } from '@/theme';
 
+import { DISCOUNT_LABELS } from './diner-types';
 import { suggestPeople, type Suggestion } from './suggest-people';
-
-const TYPE_LABELS = { regular: null, senior: 'Senior', pwd: 'PWD' };
 
 /** One-tap adding of people from past food trips. */
 export function SuggestedPeople({ bill }: { bill: Bill }) {
@@ -29,7 +28,7 @@ export function SuggestedPeople({ bill }: { bill: Bill }) {
       <AppText variant="strong">Add from past trips</AppText>
       <View style={styles.chips}>
         {frequent.map((person) => {
-          const typeLabel = TYPE_LABELS[person.type];
+          const typeLabel = DISCOUNT_LABELS[person.type];
           return (
             <Pressable
               key={person.name}

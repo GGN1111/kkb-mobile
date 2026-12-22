@@ -22,6 +22,7 @@ export default function HomeScreen() {
   const bill = useBillStore((state) => state.bill);
   const startBill = useBillStore((state) => state.startBill);
   const deleteCurrentBill = useBillStore((state) => state.deleteCurrentBill);
+  const hasTrips = useBillStore((state) => state.trips.length > 0);
   const loadFailed = useLoadStatus((state) => state.bill === 'failed');
 
   const startNewBill = () => {
@@ -43,25 +44,35 @@ export default function HomeScreen() {
       contentInsetAdjustmentBehavior="never"
       style={{ backgroundColor: brand.leaf }}
       contentContainerStyle={styles.page}>
-      <View style={[styles.hero, { paddingTop: insets.top + spacing.xl }]}>
+      <View style={[styles.hero, { paddingTop: insets.top + (hasTrips ? spacing.md : spacing.xl) }]}>
         <View>
-          <AppText variant="heading" style={styles.name}>
-            KKB
-          </AppText>
+          <View style={styles.nameRow}>
+            <AppText variant="heading" style={styles.name}>
+              KKB
+            </AppText>
+            {hasTrips && (
+              <View style={styles.smallArt}>
+                <FoodArt />
+              </View>
+            )}
+          </View>
           <AppText variant="heading" accessibilityRole="text" style={styles.tagline}>
             Kanya-kanyang bayad, walang away.
           </AppText>
         </View>
-        <FoodArt />
+        {/* Smaller once there are past trips, so they show without scrolling. */}
+        {!hasTrips && <FoodArt />}
       </View>
       <View
         style={[
           styles.actions,
           { backgroundColor: theme.background, paddingBottom: insets.bottom + spacing.lg },
         ]}>
-        <AppText variant="lead">
-          Split the food trip bill fairly, with VAT, service charge, and Senior/PWD discounts.
-        </AppText>
+        {!hasTrips && (
+          <AppText variant="lead">
+            Split the food trip bill fairly, with VAT, service charge, and Senior/PWD discounts.
+          </AppText>
+        )}
         {bill ? (
           <>
             <View style={styles.group}>
@@ -121,6 +132,8 @@ const styles = StyleSheet.create({
   page: { flexGrow: 1 },
   hero: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.lg },
   name: { color: brand.mango, fontFamily: displayFont, fontSize: 72, lineHeight: 84 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  smallArt: { flex: 1 },
   tagline: { color: brand.onLeaf },
   actions: { flexGrow: 1, padding: spacing.lg, gap: spacing.lg },
   group: { gap: spacing.sm },

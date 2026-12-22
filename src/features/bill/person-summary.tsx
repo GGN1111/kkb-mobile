@@ -10,8 +10,7 @@ import { formatPesos } from '@/lib/money';
 import { minTouchSize, spacing, useTheme } from '@/theme';
 
 import { chargeLines, itemLines, type BreakdownLine } from './breakdown-lines';
-
-const TYPE_LABELS = { regular: null, senior: 'Senior', pwd: 'PWD' };
+import { DISCOUNT_LABELS } from './diner-types';
 
 interface Props {
   bill: Bill;
@@ -25,7 +24,7 @@ export function PersonSummary({ bill, person, index, breakdown }: Props) {
   const theme = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const items = itemLines(bill, breakdown);
-  const typeLabel = TYPE_LABELS[person.type];
+  const typeLabel = DISCOUNT_LABELS[person.type];
   const total = formatPesos(breakdown.total);
   const includesVat = bill.settings.vatMode === 'included' && breakdown.vat > 0;
 

@@ -177,7 +177,7 @@ Home ──> Payment QR
 | `/bill/items` | Item list, running subtotal, unassigned warning |
 | `/bill/item/[id]` | Name, price, quantity, who shared it |
 | `/bill/charges` | VAT mode, service charge, receipt total |
-| `/bill/summary` | Per-person totals that expand to show the math |
+| `/bill/summary` | Bill total with everyone's portion, and per-person totals that expand to show the math |
 | `/bill/receipt` | Card preview, share button, and Done |
 | `/trip/[id]` | A finished trip's card, to share again, edit, or delete |
 | `/payment` | Display name and QR image |
