@@ -1,11 +1,27 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
+import '@/store/bill-store';
+import '@/store/payment-store';
+import { useLoadStatus } from '@/store/persistence';
 import { useTheme } from '@/theme';
+
+// Stay on the splash screen until saved data is loaded, so no screen can edit before then.
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const theme = useTheme();
+  const isLoading = useLoadStatus(
+    ({ bill, payment }) => bill === 'loading' || payment === 'loading',
+  );
+
+  useEffect(() => {
+    if (!isLoading) SplashScreen.hide();
+  }, [isLoading]);
+
   const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
   const navigationTheme = {
     ...base,
@@ -18,6 +34,8 @@ export default function RootLayout() {
       border: theme.border,
     },
   };
+
+  if (isLoading) return null;
 
   return (
     <ThemeProvider value={navigationTheme}>
