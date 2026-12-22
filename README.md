@@ -2,7 +2,7 @@
 
 Split a Philippine restaurant bill fairly, including shared dishes, VAT, service charge, and Senior/PWD discounts.
 
-See [docs/PLAN.md](docs/PLAN.md) for the full plan. Phase 1 (setup) is in place; the screens are placeholders.
+See [docs/PLAN.md](docs/PLAN.md) for the full plan. Phases 1 (setup) and 2 (calculation engine, in `src/lib/calc`) are in place; the screens are still placeholders.
 
 ## Develop
 
