@@ -13,10 +13,25 @@ import type { Centavos } from '@/lib/money';
 
 import { deviceStorage, rejectUnknownVersion, trackLoading } from './persistence';
 
+/** A bill that was finished, or set aside to work on another one. */
+export interface Trip {
+  bill: Bill;
+  isDone: boolean;
+}
+
 interface BillState {
+  /** The bill being worked on. */
   bill: Bill | null;
-  /** Replaces any current bill. */
+  /** Past food trips, newest first. */
+  trips: Trip[];
+  /** Any current bill is kept in the past trips. */
   startBill: () => void;
+  /** Moves the current bill to the past trips. */
+  finishBill: () => void;
+  deleteCurrentBill: () => void;
+  /** Makes a past trip the current bill. Any current bill is kept in the past trips. */
+  openTrip: (id: string) => void;
+  removeTrip: (id: string) => void;
   setRestaurant: (restaurant: string) => void;
   addPerson: (name: string, type?: DinerType) => void;
   updatePerson: (id: string, changes: Partial<Omit<Person, 'id'>>) => void;
@@ -42,8 +57,10 @@ export const useBillStore = create<BillState>()(
 
       return {
         bill: null,
+        trips: [],
         startBill: () =>
-          set({
+          set(({ bill, trips }) => ({
+            trips: setAside(bill, trips),
             bill: {
               id: createId(),
               restaurant: '',
@@ -52,7 +69,19 @@ export const useBillStore = create<BillState>()(
               items: [],
               settings: { ...DEFAULT_SETTINGS },
             },
+          })),
+        finishBill: () =>
+          set(({ bill, trips }) =>
+            bill ? { bill: null, trips: addTrip({ bill, isDone: true }, trips) } : {},
+          ),
+        deleteCurrentBill: () => set({ bill: null }),
+        openTrip: (id) =>
+          set(({ bill, trips }) => {
+            const trip = trips.find((entry) => entry.bill.id === id);
+            if (!trip) return {};
+            return { bill: trip.bill, trips: setAside(bill, withoutTrip(trips, id)) };
           }),
+        removeTrip: (id) => set(({ trips }) => ({ trips: withoutTrip(trips, id) })),
         setRestaurant: (restaurant) => change(() => ({ restaurant })),
         addPerson: (name, type = 'regular') =>
           edit(({ people }) => ({ people: [...people, { id: createId(), name, type }] })),
@@ -81,14 +110,30 @@ export const useBillStore = create<BillState>()(
     },
     {
       name: 'kkb-bill',
+      // Data saved before past trips existed has no trips, so it loads with the empty list above.
       version: 1,
-      storage: deviceStorage<Pick<BillState, 'bill'>>(),
-      partialize: ({ bill }) => ({ bill }),
+      storage: deviceStorage<Pick<BillState, 'bill' | 'trips'>>(),
+      partialize: ({ bill, trips }) => ({ bill, trips }),
       migrate: rejectUnknownVersion,
       onRehydrateStorage: trackLoading<BillState>('bill'),
     },
   ),
 );
+
+function addTrip(trip: Trip, trips: Trip[]): Trip[] {
+  // ISO dates sort as text.
+  return [trip, ...trips].sort((a, b) => (a.bill.createdAt < b.bill.createdAt ? 1 : -1));
+}
+
+/** Keeps an unfinished bill, unless nothing was entered yet. */
+function setAside(bill: Bill | null, trips: Trip[]): Trip[] {
+  const isEmpty = !bill?.people.length && !bill?.items.length && !bill?.restaurant.trim();
+  return bill && !isEmpty ? addTrip({ bill, isDone: false }, trips) : trips;
+}
+
+function withoutTrip(trips: Trip[], id: string): Trip[] {
+  return trips.filter((trip) => trip.bill.id !== id);
+}
 
 function updateById<T extends { id: string }>(
   entries: T[],

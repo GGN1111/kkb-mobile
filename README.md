@@ -13,7 +13,7 @@ Split a Philippine restaurant bill fairly, including shared dishes, VAT, service
 - Applies the VAT exemption and 20% discount only to a Senior or PWD diner's own share.
 - Compares the result with the total printed on the receipt.
 - Shares an image with everyone's total and an optional payment QR.
-- Keeps the bill on the phone. There is no account or server.
+- Keeps past and unfinished food trips on the phone, to open, share, edit, or delete. There is no account or server.
 
 Amounts are estimates. Restaurants can compute discounts and service charge differently.
 

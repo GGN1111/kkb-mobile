@@ -14,7 +14,7 @@ const bill = () => {
 /** Simulates a force-close: memory is lost, storage is kept, then the app loads again. */
 async function relaunch() {
   const saved = await AsyncStorage.getItem('kkb-bill');
-  useBillStore.setState({ bill: null });
+  useBillStore.setState({ bill: null, trips: [] });
   if (saved === null) await AsyncStorage.removeItem('kkb-bill');
   else await AsyncStorage.setItem('kkb-bill', saved);
   useLoadStatus.setState({ bill: 'loading' });
@@ -22,6 +22,7 @@ async function relaunch() {
 }
 
 beforeEach(() => {
+  useBillStore.setState({ bill: null, trips: [] });
   store().startBill();
   store().addPerson('Ana');
   store().addPerson('Ben', 'senior');
@@ -49,11 +50,78 @@ test('an unfinished bill survives a force-close', async () => {
   expect(bill()).not.toBe(before);
 });
 
-test('starting a new bill replaces the old one', () => {
-  const oldId = bill().id;
-  store().startBill();
-  expect(bill().id).not.toBe(oldId);
-  expect(bill()).toMatchObject({ people: [], items: [] });
+describe('past trips', () => {
+  test('starting a new bill keeps the unfinished one', () => {
+    const old = bill();
+    store().startBill();
+    expect(bill().id).not.toBe(old.id);
+    expect(bill()).toMatchObject({ people: [], items: [] });
+    expect(store().trips).toEqual([{ bill: old, isDone: false }]);
+  });
+
+  test('an empty bill is not kept', () => {
+    store().finishBill();
+    store().startBill();
+    store().startBill();
+    expect(store().trips).toHaveLength(1);
+  });
+
+  test('finished and unfinished trips survive a force-close', async () => {
+    store().finishBill();
+    store().startBill();
+    store().addPerson('Carlo');
+    store().startBill();
+    const { trips } = store();
+    expect(trips.map(({ isDone }) => isDone).sort()).toEqual([false, true]);
+
+    await relaunch();
+    expect(store().trips).toEqual(trips);
+  });
+
+  test('opening a trip swaps it with the current bill', () => {
+    const first = bill();
+    store().finishBill();
+    store().startBill();
+    store().addPerson('Carlo');
+    const second = bill();
+
+    store().openTrip(first.id);
+    expect(bill()).toEqual(first);
+    expect(store().trips).toEqual([{ bill: second, isDone: false }]);
+  });
+
+  test('stay sorted by bill date, newest first', () => {
+    const trip = (id: string, createdAt: string) => ({
+      bill: { ...bill(), id, createdAt },
+      isDone: true,
+    });
+    const older = trip('older', '2020-01-01T00:00:00.000Z');
+    const newer = trip('newer', '2099-01-01T00:00:00.000Z');
+    useBillStore.setState({ trips: [newer, older] });
+    const { id } = bill();
+    store().finishBill();
+    expect(store().trips.map((entry) => entry.bill.id)).toEqual(['newer', id, 'older']);
+  });
+
+  test('removes only the chosen trip', () => {
+    const first = bill().id;
+    store().finishBill();
+    store().startBill();
+    store().addPerson('Carlo');
+    const second = bill().id;
+    store().finishBill();
+    store().removeTrip(first);
+    expect(store().trips.map((entry) => entry.bill.id)).toEqual([second]);
+  });
+
+  test('a bill saved before this feature still opens', async () => {
+    const saved = bill();
+    useBillStore.setState({ bill: null, trips: [] });
+    await AsyncStorage.setItem('kkb-bill', JSON.stringify({ state: { bill: saved }, version: 1 }));
+    await useBillStore.persist.rehydrate();
+    expect(bill()).toEqual(saved);
+    expect(store().trips).toEqual([]);
+  });
 });
 
 test('removing a person removes their shares', () => {

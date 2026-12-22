@@ -13,6 +13,7 @@ Phase 0 plan, 2026-12-22. This is the reference for all later phases.
 ### MVP
 
 - One active bill, saved automatically and restored after the app closes
+- Past food trips, finished or not, kept on the phone (added in Phase 7)
 - People, each marked Regular, Senior, or PWD
 - Items with quantity and price, assigned to one, several, or all people
 - Unequal shares (for example, one person had 2 of 3 rice orders)
@@ -22,7 +23,7 @@ Phase 0 plan, 2026-12-22. This is the reference for all later phases.
 
 ### Not in the MVP
 
-Accounts, cloud sync, link sharing, bill history, receipt scanning (OCR), payment tracking, and promo codes. The app works fully offline and never asks for Senior/PWD ID numbers.
+Accounts, cloud sync, link sharing, receipt scanning (OCR), payment tracking, and promo codes. The app works fully offline and never asks for Senior/PWD ID numbers.
 
 ## 2. Decisions
 
@@ -156,6 +157,7 @@ interface PaymentProfile { displayName: string; qrFileName?: string } // kept ac
 - Totals are **computed, never stored**, so they can't go stale.
 - Removing a person removes their shares. An item left with no one becomes **unassigned**, which blocks sharing.
 - Editing the bill clears any adjustment.
+- Past trips are stored as `{ bill, isDone }`, newest first. **Done** or starting another bill moves the active bill there. Opening an unfinished trip, or editing a finished one, makes it the active bill again.
 - Saved data has a version number so later releases can migrate it.
 
 ## 5. Screens
@@ -163,21 +165,23 @@ interface PaymentProfile { displayName: string; qrFileName?: string } // kept ac
 ```
 Home ──> People ──> Items ──> Charges ──> Summary ──> Receipt card ──> Share
                       └─ Item editor (modal)
+Home ──> Past food trip ──> Share, edit, or delete
 Home ──> Payment QR
 ```
 
 | Route | Purpose |
 |---|---|
-| `/` | Resume or start a bill; payment QR |
+| `/` | Resume or start a bill; past food trips; payment QR |
 | `/bill/people` | Add names, set Regular/Senior/PWD |
 | `/bill/items` | Item list, running subtotal, unassigned warning |
 | `/bill/item/[id]` | Name, price, quantity, who shared it |
 | `/bill/charges` | VAT mode, service charge, receipt total |
 | `/bill/summary` | Per-person totals that expand to show the math |
-| `/bill/receipt` | Card preview and share button |
+| `/bill/receipt` | Card preview, share button, and Done |
+| `/trip/[id]` | A finished trip's card, to share again, edit, or delete |
 | `/payment` | Display name and QR image |
 
-UX rules: one-handed use, large touch targets, numeric keypad for prices, an "Everyone" shortcut when assigning, confirmation before starting over, and never color alone to convey meaning.
+UX rules: one-handed use, large touch targets, numeric keypad for prices, an "Everyone" shortcut when assigning, confirmation before deleting, and never color alone to convey meaning.
 
 ## 6. Code structure
 
@@ -206,7 +210,7 @@ src/
 | **5. Summary and check** | Breakdown, receipt check, adjustment | Results match several real receipts, or the difference is explained |
 | **6. Receipt card** | Card, QR, share sheet | Shared image is readable in Messenger and Viber, and the QR scans from it |
 | **7. Polish and ship** | Accessibility, empty and error states, icon, EAS builds, README | Installable Android build; tested on iOS if a device is available |
-| **8. Optional** | History, accounts, cloud sync, link sharing | Planned separately |
+| **8. Optional** | Accounts, cloud sync, link sharing | Planned separately |
 
 The engine comes before any UI because it carries the most risk and is the easiest part to test alone.
 

@@ -1,6 +1,6 @@
-import { Redirect } from 'expo-router';
 import type { ComponentType } from 'react';
 
+import { GoHome } from '@/components/go-home';
 import type { Bill } from '@/lib/calc';
 import { useBillStore } from '@/store/bill-store';
 
@@ -8,6 +8,6 @@ import { useBillStore } from '@/store/bill-store';
 export function withBill(Screen: ComponentType<{ bill: Bill }>) {
   return function BillGate() {
     const bill = useBillStore((state) => state.bill);
-    return bill ? <Screen bill={bill} /> : <Redirect href="/" />;
+    return bill ? <Screen bill={bill} /> : <GoHome />;
   };
 }

@@ -7,6 +7,9 @@ import { Button } from '@/components/button';
 import { FoodArt } from '@/components/food-art';
 import { LinkButton } from '@/components/link-button';
 import { Notice } from '@/components/notice';
+import { TrashButton } from '@/components/trash-button';
+import { confirmDeleteTrip } from '@/features/trips/describe-trip';
+import { PastTrips } from '@/features/trips/past-trips';
 import { confirmDelete } from '@/lib/confirm';
 import { useBillStore } from '@/store/bill-store';
 import { useLoadStatus } from '@/store/persistence';
@@ -18,6 +21,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const bill = useBillStore((state) => state.bill);
   const startBill = useBillStore((state) => state.startBill);
+  const deleteCurrentBill = useBillStore((state) => state.deleteCurrentBill);
   const loadFailed = useLoadStatus((state) => state.bill === 'failed');
 
   const startNewBill = () => {
@@ -25,11 +29,12 @@ export default function HomeScreen() {
     router.push('/bill/people');
   };
 
-  const confirmNewBill = () =>
+  /** Saving anything now would overwrite the data that could not be read. */
+  const confirmReplaceSaved = () =>
     confirmDelete({
-      title: 'Start a new bill?',
-      message: 'Your unfinished bill will be deleted.',
-      confirmLabel: 'Delete and start new',
+      title: 'Replace your saved bills?',
+      message: 'The bills and past food trips that could not be opened will be lost.',
+      confirmLabel: 'Replace',
       onConfirm: startNewBill,
     });
 
@@ -60,11 +65,19 @@ export default function HomeScreen() {
         {bill ? (
           <>
             <View style={styles.group}>
-              <AppText variant="strong">Unfinished bill from {formatDate(bill.createdAt)}</AppText>
+              <View style={styles.current}>
+                <AppText variant="strong" style={styles.currentName}>
+                  Unfinished bill from {formatDate(bill.createdAt)}
+                </AppText>
+                <TrashButton
+                  accessibilityLabel="Delete unfinished bill"
+                  onPress={() => confirmDeleteTrip(bill, deleteCurrentBill)}
+                />
+              </View>
               <LinkButton href="/bill/people" label="Continue bill" variant="accent" />
             </View>
             <View style={styles.group}>
-              <Button label="Start a new bill" variant="secondary" onPress={confirmNewBill} />
+              <Button label="Start a new bill" variant="secondary" onPress={startNewBill} />
               <LinkButton href="/payment" label="Payment QR" variant="secondary" />
             </View>
           </>
@@ -72,18 +85,24 @@ export default function HomeScreen() {
           <>
             {loadFailed && (
               <Notice tone="warn">
-                <AppText variant="strong">Your saved bill could not be opened</AppText>
+                <AppText variant="strong">Your saved bills could not be opened</AppText>
                 <AppText>
-                  Try closing and reopening the app. Starting a new bill will replace it.
+                  Try closing and reopening the app. Starting a new bill will replace them.
                 </AppText>
               </Notice>
             )}
             <View style={styles.group}>
-              <Button label="Start a bill" variant="accent" plus onPress={startNewBill} />
+              <Button
+                label="Start a bill"
+                variant="accent"
+                plus
+                onPress={loadFailed ? confirmReplaceSaved : startNewBill}
+              />
               <LinkButton href="/payment" label="Payment QR" variant="secondary" />
             </View>
           </>
         )}
+        <PastTrips />
       </View>
     </ScrollView>
   );
@@ -105,4 +124,6 @@ const styles = StyleSheet.create({
   tagline: { color: brand.onLeaf },
   actions: { flexGrow: 1, padding: spacing.lg, gap: spacing.lg },
   group: { gap: spacing.sm },
+  current: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  currentName: { flexShrink: 1 },
 });

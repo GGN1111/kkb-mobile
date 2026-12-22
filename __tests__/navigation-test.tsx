@@ -7,7 +7,7 @@ import { useBillStore } from '@/store/bill-store';
 import { useLoadStatus } from '@/store/persistence';
 
 beforeEach(() => {
-  useBillStore.setState({ bill: null });
+  useBillStore.setState({ bill: null, trips: [] });
   useLoadStatus.setState({ bill: 'ready', payment: 'ready' });
 });
 
@@ -36,15 +36,14 @@ test('continues an unfinished bill without replacing it', async () => {
   expect(useBillStore.getState().bill).toBe(bill);
 });
 
-test('asks before replacing an unfinished bill', async () => {
+test('asks before replacing saved bills that could not be opened', async () => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  useBillStore.getState().startBill();
-  const { bill } = useBillStore.getState();
+  useLoadStatus.setState({ bill: 'failed' });
   await renderRouter('./src/app');
 
-  await fireEvent.press(screen.getByText('Start a new bill'));
+  await fireEvent.press(screen.getByText('Start a bill'));
   expect(alert).toHaveBeenCalledTimes(1);
-  expect(useBillStore.getState().bill).toBe(bill);
+  expect(useBillStore.getState().bill).toBeNull();
   expect(screen).toHavePathname('/');
   alert.mockRestore();
 });

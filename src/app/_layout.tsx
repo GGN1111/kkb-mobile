@@ -70,6 +70,7 @@ export default function RootLayout() {
         <Stack.Screen name="bill/charges" options={{ title: 'Charges' }} />
         <Stack.Screen name="bill/summary" options={{ title: 'Summary' }} />
         <Stack.Screen name="bill/receipt" options={{ title: 'Share' }} />
+        <Stack.Screen name="trip/[id]" options={{ title: 'Food trip' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Page not found' }} />
       </Stack>
       <StatusBar style="light" />
