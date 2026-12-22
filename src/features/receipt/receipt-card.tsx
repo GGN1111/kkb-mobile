@@ -11,7 +11,6 @@ import { brand, displayFont, palettes, spacing } from '@/theme';
 
 /** Always light, so the shared image looks the same for everyone and the QR scans. */
 const colors = palettes.light;
-const THEME_NAME = 'Barkada Food Trip';
 
 interface Props {
   ref: Ref<React.ComponentRef<typeof View>>;
@@ -27,7 +26,6 @@ interface Props {
 export function ReceiptCard(props: Props) {
   const { ref, bill, result, showDetails, payTo, qrUri, onQrSettled } = props;
   const restaurant = bill.restaurant.trim();
-  const date = formatDate(bill.createdAt);
 
   return (
     // collapsable keeps this view in the native tree on Android, so it can be captured.
@@ -35,10 +33,8 @@ export function ReceiptCard(props: Props) {
       <View style={styles.header}>
         <FoodArt />
         <View>
-          <CardText style={styles.title}>{restaurant || THEME_NAME}</CardText>
-          <CardText style={styles.subtitle}>
-            {restaurant ? `${THEME_NAME} · ${date}` : date}
-          </CardText>
+          {restaurant !== '' && <CardText style={styles.title}>{restaurant}</CardText>}
+          <CardText style={styles.subtitle}>{formatDateTime(bill.createdAt)}</CardText>
         </View>
       </View>
       <TornEdge />
@@ -117,11 +113,13 @@ function CardText({ style, ...props }: TextProps) {
   return <Text allowFontScaling={false} {...props} style={[styles.text, style]} />;
 }
 
-function formatDate(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString('en-PH', {
+function formatDateTime(isoDate: string): string {
+  return new Date(isoDate).toLocaleString('en-PH', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
   });
 }
 

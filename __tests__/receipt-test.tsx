@@ -110,10 +110,11 @@ describe('receipt card', () => {
     expect(button('Share card')).toBeEnabled();
   });
 
-  test('uses the theme name when there is no restaurant', async () => {
+  test('shows only the date and time when there is no restaurant', async () => {
     store().setRestaurant('  ');
     await open('/bill/receipt');
-    expect(screen.getByText('Barkada Food Trip')).toBeTruthy();
+    expect(screen.getByText(/\d{4}.*\d{1,2}:\d{2}/)).toBeTruthy();
+    expect(screen.queryByText(/Barkada Food Trip/)).toBeNull();
   });
 
   test('fits a barkada of 15, and the shown totals still add up', async () => {
