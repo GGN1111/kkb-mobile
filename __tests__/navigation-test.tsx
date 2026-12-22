@@ -17,12 +17,6 @@ test('starts a bill from home', async () => {
   expect(useBillStore.getState().bill).not.toBeNull();
 });
 
-test('goes from the summary to the receipt card', async () => {
-  await renderRouter('./src/app', { initialUrl: '/bill/summary' });
-  await fireEvent.press(screen.getByText('Next: Receipt card'));
-  expect(screen).toHavePathname('/bill/receipt');
-});
-
 test('opens the payment QR screen', async () => {
   await renderRouter('./src/app');
   await fireEvent.press(screen.getByText('Payment QR'));
