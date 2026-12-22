@@ -45,7 +45,15 @@ function ChargesScreen({ bill }: { bill: Bill }) {
   const hasDiscountedPerson = bill.people.some((person) => person.type !== 'regular');
 
   return (
-    <Screen description="Match these to the receipt.">
+    <Screen
+      description="Match these to the receipt."
+      footer={
+        <Button
+          label="Next: Summary"
+          disabled={isRateInvalid || isReceiptInvalid}
+          onPress={() => router.push('/bill/summary')}
+        />
+      }>
       <TextField
         label="Restaurant (optional)"
         value={bill.restaurant}
@@ -98,11 +106,6 @@ function ChargesScreen({ bill }: { bill: Bill }) {
         }}
         keyboardType="decimal-pad"
         error={isReceiptInvalid ? 'Enter an amount, such as 1,250.50.' : null}
-      />
-      <Button
-        label="Next: Summary"
-        disabled={isRateInvalid || isReceiptInvalid}
-        onPress={() => router.push('/bill/summary')}
       />
     </Screen>
   );

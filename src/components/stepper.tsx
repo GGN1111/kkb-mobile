@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { minTouchSize, radius, spacing, useTheme } from '@/theme';
+import { minTouchSize, spacing, useTheme } from '@/theme';
 
 import { AppText } from './app-text';
 
@@ -28,7 +28,7 @@ export function Stepper({ label, value, onChange, min = 1, max = 99 }: Props) {
           { borderColor: theme.border, backgroundColor: theme.surface },
           isDisabled && styles.disabled,
         ]}>
-        <AppText variant="heading" accessibilityRole="none">
+        <AppText variant="amount" allowFontScaling={false}>
           {symbol}
         </AppText>
       </Pressable>
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: minTouchSize / 2,
   },
   disabled: { opacity: 0.4 },
   value: { minWidth: spacing.lg, textAlign: 'center' },

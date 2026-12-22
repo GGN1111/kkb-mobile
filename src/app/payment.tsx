@@ -1,15 +1,15 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Image, StyleSheet } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { deleteQrImage, getQrImageUri, saveQrImage } from '@/features/payment/qr-storage';
 import { confirmDelete } from '@/lib/confirm';
 import { usePaymentStore } from '@/store/payment-store';
+import { radius, spacing } from '@/theme';
 
 export default function PaymentScreen() {
   const { displayName, qrFileName, updateProfile } = usePaymentStore();
@@ -57,8 +57,8 @@ export default function PaymentScreen() {
         autoCorrect={false}
         maxLength={40}
       />
-      <Card>
-        <AppText variant="strong">Payment QR</AppText>
+      <View style={styles.section}>
+        <AppText variant="heading">Your QR code</AppText>
         {qrUri ? (
           <Image
             source={{ uri: qrUri }}
@@ -76,7 +76,8 @@ export default function PaymentScreen() {
         </AppText>
         <Button
           label={qrUri ? 'Replace QR image' : 'Choose QR image'}
-          variant="secondary"
+          variant={qrUri ? 'secondary' : 'accent'}
+          plus={!qrUri}
           onPress={chooseImage}
         />
         {qrUri && <Button label="Remove QR image" variant="danger" onPress={removeImage} />}
@@ -85,7 +86,7 @@ export default function PaymentScreen() {
             {error}
           </AppText>
         )}
-      </Card>
+      </View>
       <AppText variant="muted">
         Your name and QR stay on this phone until you share a card that includes them.
       </AppText>
@@ -94,6 +95,13 @@ export default function PaymentScreen() {
 }
 
 const styles = StyleSheet.create({
+  section: { gap: spacing.md },
   // White behind the code keeps it scannable in dark mode.
-  qr: { width: 220, height: 220, alignSelf: 'center', backgroundColor: '#FFFFFF' },
+  qr: {
+    width: 240,
+    height: 240,
+    alignSelf: 'center',
+    borderRadius: radius.md,
+    backgroundColor: '#FFFFFF',
+  },
 });

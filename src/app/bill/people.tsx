@@ -2,10 +2,13 @@ import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
+import { AppText } from '@/components/app-text';
+import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
-import { OptionGroup } from '@/components/option-group';
+import { EmptyState } from '@/components/empty-state';
+import { SegmentedControl } from '@/components/option-group';
 import { Screen } from '@/components/screen';
+import { Sheet } from '@/components/sheet';
 import { TextField } from '@/components/text-field';
 import { withBill } from '@/features/bill/with-bill';
 import type { Bill, Person } from '@/lib/calc';
@@ -25,6 +28,7 @@ function PeopleScreen({ bill }: { bill: Bill }) {
   const inputRef = useRef<TextInputInstance>(null);
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const count = bill.people.length;
 
   /** Returns false when the typed name cannot be used. */
   const addTypedName = () => {
@@ -43,49 +47,64 @@ function PeopleScreen({ bill }: { bill: Bill }) {
   };
 
   return (
-    <Screen description="Who is splitting this bill?">
-      <TextField
-        ref={inputRef}
-        label="Name"
-        value={name}
-        onChangeText={(text) => {
-          setName(text);
-          setError(null);
-        }}
-        onSubmitEditing={addTypedName}
-        submitBehavior="submit"
-        returnKeyType="done"
-        autoCapitalize="words"
-        autoCorrect={false}
-        maxLength={40}
-        error={error}
-      />
-      <Button
-        label="Add person"
-        variant="secondary"
-        onPress={() => {
-          addTypedName();
-          inputRef.current?.focus();
-        }}
-      />
-      {bill.people.map((person) => (
-        <PersonCard key={person.id} person={person} bill={bill} />
-      ))}
-      <Button
-        label="Next: Items"
-        disabled={bill.people.length === 0 && !name.trim()}
-        onPress={goNext}
-      />
+    <Screen
+      footer={
+        <Button label="Next: Food" disabled={count === 0 && !name.trim()} onPress={goNext} />
+      }>
+      <View style={styles.add}>
+        <TextField
+          ref={inputRef}
+          label="Who's splitting the bill?"
+          placeholder="Name"
+          value={name}
+          onChangeText={(text) => {
+            setName(text);
+            setError(null);
+          }}
+          onSubmitEditing={addTypedName}
+          submitBehavior="submit"
+          returnKeyType="done"
+          autoCapitalize="words"
+          autoCorrect={false}
+          maxLength={40}
+          error={error}
+        />
+        <Button
+          label="Add person"
+          variant="accent"
+          plus
+          onPress={() => {
+            addTypedName();
+            inputRef.current?.focus();
+          }}
+        />
+      </View>
+      {count === 0 ? (
+        <EmptyState
+          title="Sino'ng kasama?"
+          message="Add everyone who ate, including yourself. Mark anyone with a Senior or PWD ID so they get their discount."
+        />
+      ) : (
+        <View style={styles.list}>
+          <AppText variant="heading">
+            {count === 1 ? '1 person' : `${count} people`} in the barkada
+          </AppText>
+          <Sheet>
+            {bill.people.map((person, index) => (
+              <PersonRow key={person.id} person={person} index={index} bill={bill} />
+            ))}
+          </Sheet>
+        </View>
+      )}
     </Screen>
   );
 }
 
-function PersonCard({ person, bill }: { person: Person; bill: Bill }) {
+function PersonRow({ person, index, bill }: { person: Person; index: number; bill: Bill }) {
   const updatePerson = useBillStore((state) => state.updatePerson);
   const removePerson = useBillStore((state) => state.removePerson);
   const [name, setName] = useState(person.name);
   const others = bill.people.filter(({ id }) => id !== person.id);
-  const error = findNameProblem(name, others);
 
   const remove = () => {
     if (!bill.items.some((item) => item.shares[person.id] !== undefined)) {
@@ -101,8 +120,9 @@ function PersonCard({ person, bill }: { person: Person; bill: Bill }) {
   };
 
   return (
-    <Card>
-      <View style={styles.row}>
+    <View style={styles.person}>
+      <View style={styles.nameRow}>
+        <Avatar name={person.name} index={index} size={40} />
         <View style={styles.name}>
           <TextField
             label={`Name of ${person.name}`}
@@ -116,7 +136,7 @@ function PersonCard({ person, bill }: { person: Person; bill: Bill }) {
             autoCapitalize="words"
             autoCorrect={false}
             maxLength={40}
-            error={error}
+            error={findNameProblem(name, others)}
           />
         </View>
         <Button
@@ -126,15 +146,13 @@ function PersonCard({ person, bill }: { person: Person; bill: Bill }) {
           onPress={remove}
         />
       </View>
-      <OptionGroup
+      <SegmentedControl
         label={`Discount for ${person.name}`}
-        hideLabel
-        direction="row"
         options={DINER_TYPES}
         value={person.type}
         onChange={(type) => updatePerson(person.id, { type })}
       />
-    </Card>
+    </View>
   );
 }
 
@@ -146,7 +164,10 @@ function findNameProblem(name: string, others: Person[]): string | null {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  add: { gap: spacing.sm },
+  list: { gap: spacing.sm },
+  person: { gap: spacing.sm },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   name: { flex: 1 },
 });
 

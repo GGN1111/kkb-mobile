@@ -1,8 +1,27 @@
 # KKB
 
-Split a Philippine restaurant bill fairly, including shared dishes, VAT, service charge, and Senior/PWD discounts.
+Split a Philippine restaurant bill fairly, including shared dishes, VAT, service charge, and Senior/PWD discounts. *Kanya-kanyang bayad, walang away.*
 
-See [docs/PLAN.md](docs/PLAN.md) for the full plan. Phases 1 to 6 are in place, from entering a bill to sharing the receipt card with an optional payment QR. Phase 7 (polish and builds) is next.
+| Home | Food | Summary | Shareable card |
+| --- | --- | --- | --- |
+| ![Home screen](docs/screenshots/home.jpg) | ![Dishes and who shared them](docs/screenshots/food.jpg) | ![Total for each person](docs/screenshots/summary.jpg) | ![Receipt card to share](docs/screenshots/share-card.jpg) |
+
+## What it does
+
+- Splits each dish among the people who shared it, equally or by portion.
+- Handles prices with VAT included, VAT added on top, or no VAT, and service charge computed in different ways.
+- Applies the VAT exemption and 20% discount only to a Senior or PWD diner's own share.
+- Compares the result with the total printed on the receipt.
+- Shares an image with everyone's total and an optional payment QR.
+- Keeps the bill on the phone. There is no account or server.
+
+Amounts are estimates. Restaurants can compute discounts and service charge differently.
+
+## How it is built
+
+Expo, React Native, TypeScript, Expo Router, Zustand, and Jest. Money is calculated in whole centavos, and leftover centavos are assigned so that the shares always add up to the bill.
+
+[docs/PLAN.md](docs/PLAN.md) has the calculation rules, their sources, and the decisions behind them. The app itself is finished except for installable builds.
 
 ## Develop
 

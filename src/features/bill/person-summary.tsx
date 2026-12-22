@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Card } from '@/components/card';
+import { Avatar } from '@/components/avatar';
 import type { Bill, Person, PersonBreakdown } from '@/lib/calc';
 import { formatPesos } from '@/lib/money';
 import { minTouchSize, spacing, useTheme } from '@/theme';
@@ -14,11 +14,12 @@ const TYPE_LABELS = { regular: null, senior: 'Senior', pwd: 'PWD' };
 interface Props {
   bill: Bill;
   person: Person;
+  index: number;
   breakdown: PersonBreakdown;
 }
 
 /** One person's total, which opens to show how it was computed. */
-export function PersonSummary({ bill, person, breakdown }: Props) {
+export function PersonSummary({ bill, person, index, breakdown }: Props) {
   const theme = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const items = itemLines(bill, breakdown);
@@ -27,7 +28,7 @@ export function PersonSummary({ bill, person, breakdown }: Props) {
   const includesVat = bill.settings.vatMode === 'included' && breakdown.vat > 0;
 
   return (
-    <Card>
+    <View style={styles.person}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[person.name, typeLabel, total].filter(Boolean).join(', ')}
@@ -36,6 +37,7 @@ export function PersonSummary({ bill, person, breakdown }: Props) {
         aria-expanded={isOpen}
         onPress={() => setIsOpen(!isOpen)}
         style={styles.header}>
+        <Avatar name={person.name} index={index} size={40} />
         <View style={styles.name}>
           <AppText variant="strong">
             {person.name}
@@ -43,9 +45,7 @@ export function PersonSummary({ bill, person, breakdown }: Props) {
           </AppText>
           <AppText variant="muted">{isOpen ? '▾ Hide the math' : '▸ Show the math'}</AppText>
         </View>
-        <AppText variant="heading" accessibilityRole="text">
-          {total}
-        </AppText>
+        <AppText variant="amount">{total}</AppText>
       </Pressable>
       {isOpen && (
         <View style={[styles.details, { borderColor: theme.border }]}>
@@ -69,7 +69,7 @@ export function PersonSummary({ bill, person, breakdown }: Props) {
           )}
         </View>
       )}
-    </Card>
+    </View>
   );
 }
 
@@ -88,6 +88,7 @@ function Line({ line, strong = false }: { line: BreakdownLine; strong?: boolean 
 }
 
 const styles = StyleSheet.create({
+  person: { gap: spacing.md },
   header: {
     minHeight: minTouchSize,
     flexDirection: 'row',

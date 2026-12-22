@@ -1,19 +1,23 @@
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View, type TextInputInstance } from 'react-native';
+import { Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
+import { ButtonRow } from '@/components/button-row';
+import { Notice } from '@/components/notice';
 import { Screen } from '@/components/screen';
+import { Sheet } from '@/components/sheet';
 import { Stepper } from '@/components/stepper';
 import { TextField } from '@/components/text-field';
+import { ToggleRow } from '@/components/toggle-row';
 import { withBill } from '@/features/bill/with-bill';
 import { itemTotal, type Bill, type Item, type Person } from '@/lib/calc';
 import { confirmDelete } from '@/lib/confirm';
 import { formatPesos, MAX_AMOUNT, parsePesos } from '@/lib/money';
 import { useBillStore } from '@/store/bill-store';
-import { minTouchSize, spacing, useTheme } from '@/theme';
+import { minTouchSize, spacing } from '@/theme';
 
 function ItemEditorScreen({ bill }: { bill: Bill }) {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -81,12 +85,12 @@ function ItemEditor({ bill, item }: { bill: Bill; item: Item | undefined }) {
   const hasDiscountedPerson = bill.people.some((person) => person.type !== 'regular');
 
   return (
-    <Screen description="Copy the item from the receipt, then choose who shared it.">
+    <Screen footer={<Button label="Save item" onPress={() => save() && close()} />}>
       <Stack.Screen options={{ title: item ? 'Edit item' : 'Add item' }} />
       {savedMessage && (
-        <AppText variant="muted" accessibilityLiveRegion="polite">
-          ✓ {savedMessage}
-        </AppText>
+        <Notice tone="ok">
+          <AppText accessibilityLiveRegion="polite">✓ {savedMessage}</AppText>
+        </Notice>
       )}
       <TextField
         ref={nameRef}
@@ -106,91 +110,97 @@ function ItemEditor({ bill, item }: { bill: Bill; item: Item | undefined }) {
         error={showErrors ? priceError : null}
       />
       <View style={styles.row}>
-        <AppText variant="strong">Quantity</AppText>
+        <View style={styles.flex}>
+          <AppText variant="strong">Quantity</AppText>
+          {quantity > 1 && total !== null && (
+            <AppText variant="muted">
+              Total for {quantity}: {formatPesos(total)}
+            </AppText>
+          )}
+        </View>
         <Stepper label="Quantity" value={quantity} onChange={setQuantity} />
       </View>
-      {quantity > 1 && total !== null && (
-        <AppText variant="muted">Total for {quantity}: {formatPesos(total)}</AppText>
+
+      <View style={styles.section}>
+        <AppText variant="heading">Who shared it?</AppText>
+        <ButtonRow>
+          <Button label="Everyone" variant="secondary" onPress={() => setShares(everyone)} />
+          <Button label="Clear" variant="secondary" onPress={() => setShares({})} />
+        </ButtonRow>
+        <Sheet>
+          {bill.people.map((person, index) => (
+            <SharerRow
+              key={person.id}
+              person={person}
+              index={index}
+              weight={shares[person.id]}
+              onChange={(weight) =>
+                setShares((current) => {
+                  const { [person.id]: _removed, ...others } = current;
+                  return weight === undefined ? others : { ...others, [person.id]: weight };
+                })
+              }
+            />
+          ))}
+        </Sheet>
+        <AppText variant="muted">
+          Change the numbers when portions differ. For 3 cups of rice where one person had 2, give
+          them 2 and the other person 1.
+        </AppText>
+      </View>
+
+      {hasDiscountedPerson && (
+        <Sheet>
+          <ToggleRow
+            label="Senior/PWD discount applies"
+            hint="Turn off if the receipt left this item out."
+            value={discountEligible}
+            onChange={setDiscountEligible}
+          />
+        </Sheet>
       )}
 
-      <AppText variant="heading">Who shared it?</AppText>
-      <View style={styles.shortcuts}>
-        <View style={styles.shortcut}>
-          <Button label="Everyone" variant="secondary" onPress={() => setShares(everyone)} />
-        </View>
-        <View style={styles.shortcut}>
-          <Button label="Clear" variant="secondary" onPress={() => setShares({})} />
-        </View>
-      </View>
-      <Card>
-        {bill.people.map((person) => (
-          <SharerRow
-            key={person.id}
-            person={person}
-            weight={shares[person.id]}
-            onChange={(weight) =>
-              setShares((current) => {
-                const { [person.id]: _removed, ...others } = current;
-                return weight === undefined ? others : { ...others, [person.id]: weight };
+      <View style={styles.section}>
+        {!item && (
+          <Button
+            label="Save and add another"
+            variant="accent"
+            plus
+            onPress={saveAndAddAnother}
+          />
+        )}
+        <Button label="Cancel" variant="secondary" onPress={close} />
+        {item && (
+          <Button
+            label="Delete item"
+            variant="danger"
+            onPress={() =>
+              confirmDelete({
+                title: `Delete ${item.name}?`,
+                message: 'It will be removed from the bill.',
+                confirmLabel: 'Delete',
+                onConfirm: () => {
+                  removeItem(item.id);
+                  close();
+                },
               })
             }
           />
-        ))}
-      </Card>
-      <AppText variant="muted">
-        Change the numbers when portions differ. For 3 cups of rice where one person had 2, give
-        them 2 and the other person 1.
-      </AppText>
-
-      {hasDiscountedPerson && (
-        <View style={styles.row}>
-          <View style={styles.switchLabel}>
-            <AppText variant="strong">Senior/PWD discount applies</AppText>
-            <AppText variant="muted">Turn off if the receipt left this item out.</AppText>
-          </View>
-          <Switch
-            accessibilityLabel="Senior/PWD discount applies"
-            value={discountEligible}
-            onValueChange={setDiscountEligible}
-          />
-        </View>
-      )}
-
-      <Button label="Save item" onPress={() => save() && close()} />
-      {!item && (
-        <Button label="Save and add another" variant="secondary" onPress={saveAndAddAnother} />
-      )}
-      <Button label="Cancel" variant="secondary" onPress={close} />
-      {item && (
-        <Button
-          label="Delete item"
-          variant="danger"
-          onPress={() =>
-            confirmDelete({
-              title: `Delete ${item.name}?`,
-              message: 'It will be removed from the bill.',
-              confirmLabel: 'Delete',
-              onConfirm: () => {
-                removeItem(item.id);
-                close();
-              },
-            })
-          }
-        />
-      )}
+        )}
+      </View>
     </Screen>
   );
 }
 
 interface SharerRowProps {
   person: Person;
+  index: number;
   /** Undefined when the person did not share the item. */
   weight: number | undefined;
   onChange: (weight: number | undefined) => void;
 }
 
-function SharerRow({ person, weight, onChange }: SharerRowProps) {
-  const theme = useTheme();
+function SharerRow({ person, index, weight, onChange }: SharerRowProps) {
   const isSelected = weight !== undefined;
   return (
     <View style={styles.row}>
@@ -201,21 +211,10 @@ function SharerRow({ person, weight, onChange }: SharerRowProps) {
         aria-checked={isSelected}
         onPress={() => onChange(isSelected ? undefined : 1)}
         style={styles.sharer}>
-        <View
-          style={[
-            styles.checkbox,
-            {
-              borderColor: isSelected ? theme.primary : theme.textMuted,
-              backgroundColor: isSelected ? theme.primary : 'transparent',
-            },
-          ]}>
-          {isSelected && (
-            <AppText variant="strong" style={{ color: theme.onPrimary }}>
-              ✓
-            </AppText>
-          )}
-        </View>
-        <AppText style={styles.sharerName}>{person.name}</AppText>
+        <Avatar name={person.name} index={index} size={38} isChosen={isSelected} />
+        <AppText variant={isSelected ? 'strong' : 'body'} style={styles.sharerName}>
+          {person.name}
+        </AppText>
       </Pressable>
       {isSelected && (
         <Stepper label={`shares for ${person.name}`} value={weight} onChange={onChange} />
@@ -231,25 +230,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.md,
   },
-  shortcuts: { flexDirection: 'row', gap: spacing.sm },
-  shortcut: { flex: 1 },
-  switchLabel: { flex: 1 },
+  flex: { flex: 1 },
+  section: { gap: spacing.sm },
   sharer: {
     flex: 1,
     minHeight: minTouchSize,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   sharerName: { flexShrink: 1 },
-  checkbox: {
-    width: 26,
-    height: 26,
-    borderWidth: 2,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });
 
 export default withBill(ItemEditorScreen);

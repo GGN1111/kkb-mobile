@@ -33,12 +33,12 @@ function addItem(shares: Record<string, number> = {}) {
 test("enters the plan's example A from start to finish", async () => {
   await open('/bill/people');
   for (const name of ['Ana', 'Ben', 'Carlo']) {
-    await type('Name', name);
+    await type("Who's splitting the bill?", name);
     await press('Add person');
   }
   // Left in the box on purpose: Next should still include Dina.
-  await type('Name', 'Dina');
-  await press('Next: Items');
+  await type("Who's splitting the bill?", 'Dina');
+  await press('Next: Food');
   await fireEvent.press(screen.getByText('Add item'));
 
   await type('Item name', 'Boodle feast');
@@ -67,8 +67,8 @@ describe('people', () => {
     await open('/bill/people');
     await press('Add person');
     expect(screen.getByText('Enter a name.')).toBeTruthy();
-    await type('Name', ' ana ');
-    await press('Next: Items');
+    await type("Who's splitting the bill?", ' ana ');
+    await press('Next: Food');
     expect(screen.getByText(/already used/)).toBeTruthy();
     expect(screen).toHavePathname('/bill/people');
     expect(bill().people).toHaveLength(1);

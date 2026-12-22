@@ -1,13 +1,14 @@
 import { Link, type Href } from 'expo-router';
+import type { ComponentProps } from 'react';
 
 import { Button } from './button';
 
-type Props = { href: Href; label: string; variant?: 'primary' | 'secondary' };
+type Props = { href: Href } & Pick<ComponentProps<typeof Button>, 'label' | 'variant' | 'plus'>;
 
-export function LinkButton({ href, label, variant }: Props) {
+export function LinkButton({ href, ...buttonProps }: Props) {
   return (
     <Link href={href} asChild>
-      <Button label={label} variant={variant} />
+      <Button {...buttonProps} />
     </Link>
   );
 }

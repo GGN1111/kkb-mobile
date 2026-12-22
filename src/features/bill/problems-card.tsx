@@ -2,14 +2,14 @@ import { useRouter } from 'expo-router';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
+import { Notice } from '@/components/notice';
 import type { Bill, BillProblem } from '@/lib/calc';
 
 /** Lists what must be fixed before the bill can be shared. */
 export function ProblemsCard({ bill, problems }: { bill: Bill; problems: BillProblem[] }) {
   const router = useRouter();
   return (
-    <Card>
+    <Notice tone="warn">
       <AppText variant="strong">⚠ Fix these before sharing</AppText>
       {problems.map((problem) => {
         const { message, route } = explain(problem, bill);
@@ -22,7 +22,7 @@ export function ProblemsCard({ bill, problems }: { bill: Bill; problems: BillPro
           />
         );
       })}
-    </Card>
+    </Notice>
   );
 }
 

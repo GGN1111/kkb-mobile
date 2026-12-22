@@ -2,15 +2,21 @@ import { Link, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
+import { ButtonRow } from '@/components/button-row';
+import { EmptyState } from '@/components/empty-state';
 import { LinkButton } from '@/components/link-button';
+import { Notice } from '@/components/notice';
 import { Screen } from '@/components/screen';
+import { Sheet } from '@/components/sheet';
 import { describeShares } from '@/features/bill/describe-shares';
 import { withBill } from '@/features/bill/with-bill';
 import { itemsSubtotal, itemTotal, type Bill, type Item } from '@/lib/calc';
 import { formatPesos } from '@/lib/money';
 import { spacing } from '@/theme';
+
+const MAX_AVATARS = 6;
 
 function ItemsScreen({ bill }: { bill: Bill }) {
   const router = useRouter();
@@ -18,45 +24,65 @@ function ItemsScreen({ bill }: { bill: Bill }) {
   const unassigned = items.filter((item) => !describeShares(item.shares, people)).length;
 
   return (
-    <Screen description="What did everyone order?">
-      {items.map((item) => (
-        <ItemRow key={item.id} item={item} sharers={describeShares(item.shares, people)} />
-      ))}
-      <LinkButton href="/bill/item/new" label="Add item" variant="secondary" />
-      <View style={styles.row}>
-        <AppText variant="heading">Subtotal</AppText>
-        <AppText variant="heading" accessibilityRole="text">
-          {formatPesos(itemsSubtotal(items))}
-        </AppText>
-      </View>
+    <Screen
+      footer={
+        <>
+          {items.length > 0 && (
+            <View style={styles.row}>
+              <AppText variant="strong">Subtotal</AppText>
+              <AppText variant="amount">{formatPesos(itemsSubtotal(items))}</AppText>
+            </View>
+          )}
+          <ButtonRow>
+            <LinkButton href="/bill/item/new" label="Add item" variant="accent" plus />
+            {items.length > 0 && (
+              <Button label="Next: Charges" onPress={() => router.push('/bill/charges')} />
+            )}
+          </ButtonRow>
+        </>
+      }>
       {unassigned > 0 && (
-        <AppText variant="danger">
-          {unassigned === 1 ? '1 item has' : `${unassigned} items have`} nobody assigned. Tap it to
-          choose who shared it.
-        </AppText>
+        <Notice tone="warn">
+          <AppText>
+            {unassigned === 1 ? '1 item has' : `${unassigned} items have`} nobody assigned. Tap it
+            to choose who shared it.
+          </AppText>
+        </Notice>
       )}
-      <Button
-        label="Next: Charges"
-        disabled={items.length === 0}
-        onPress={() => router.push('/bill/charges')}
-      />
+      {items.length === 0 ? (
+        <EmptyState
+          title="Ano'ng in-order n'yo?"
+          message="Add each dish from the receipt, then choose who shared it."
+        />
+      ) : (
+        <Sheet>
+          {items.map((item) => (
+            <ItemRow key={item.id} item={item} bill={bill} />
+          ))}
+        </Sheet>
+      )}
     </Screen>
   );
 }
 
-function ItemRow({ item, sharers }: { item: Item; sharers: string | null }) {
+function ItemRow({ item, bill }: { item: Item; bill: Bill }) {
+  const sharers = describeShares(item.shares, bill.people);
   const total = formatPesos(itemTotal(item));
+  const avatars = bill.people.flatMap((person, index) =>
+    item.shares[person.id] === undefined ? [] : [{ person, index }],
+  );
+
   return (
     <Link href={{ pathname: '/bill/item/[id]', params: { id: item.id } }} asChild>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Edit ${item.name}, ${total}, ${sharers ?? 'nobody assigned'}`}>
-        <Card>
+        <View style={styles.item}>
           <View style={styles.row}>
             <AppText variant="strong" style={styles.name}>
               {item.name}
             </AppText>
-            <AppText variant="strong">{total}</AppText>
+            <AppText variant="amount">{total}</AppText>
           </View>
           {item.quantity > 1 && (
             <AppText variant="muted">
@@ -64,19 +90,36 @@ function ItemRow({ item, sharers }: { item: Item; sharers: string | null }) {
             </AppText>
           )}
           {sharers ? (
-            <AppText variant="muted">{sharers}</AppText>
+            <View style={styles.sharers}>
+              <View style={styles.avatars}>
+                {avatars.slice(0, MAX_AVATARS).map(({ person, index }) => (
+                  <Avatar key={person.id} name={person.name} index={index} size={26} />
+                ))}
+              </View>
+              <AppText variant="muted" style={styles.name}>
+                {sharers}
+              </AppText>
+            </View>
           ) : (
             <AppText variant="danger">⚠ Nobody assigned</AppText>
           )}
-        </Card>
+        </View>
       </Pressable>
     </Link>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  item: { gap: spacing.xs },
   name: { flexShrink: 1 },
+  sharers: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  avatars: { flexDirection: 'row', gap: 3 },
 });
 
 export default withBill(ItemsScreen);

@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
+import { ButtonRow } from '@/components/button-row';
+import { Notice } from '@/components/notice';
 import type { Bill, BillResult } from '@/lib/calc';
 import { formatPesos } from '@/lib/money';
 import { useBillStore } from '@/store/bill-store';
@@ -18,10 +19,10 @@ export function ReceiptCheckCard({ bill, result }: { bill: Bill; result: BillRes
 
   if (!receiptCheck) {
     return (
-      <Card>
+      <Notice tone="info">
         <AppText>Add the total printed on the receipt to check that everything matches.</AppText>
         <Button label="Add receipt total" variant="secondary" onPress={openCharges} />
-      </Card>
+      </Notice>
     );
   }
 
@@ -31,7 +32,7 @@ export function ReceiptCheckCard({ bill, result }: { bill: Bill; result: BillRes
   if (status === 'match') {
     const { adjustment } = bill;
     return (
-      <Card>
+      <Notice tone="ok">
         <AppText variant="strong">✓ Matches the receipt</AppText>
         {adjustment && (
           <>
@@ -46,7 +47,7 @@ export function ReceiptCheckCard({ bill, result }: { bill: Bill; result: BillRes
             />
           </>
         )}
-      </Card>
+      </Notice>
     );
   }
 
@@ -55,7 +56,7 @@ export function ReceiptCheckCard({ bill, result }: { bill: Bill; result: BillRes
 
   if (status === 'rounding') {
     return (
-      <Card>
+      <Notice tone="warn">
         <AppText variant="strong">
           The receipt is {gap} {direction}
         </AppText>
@@ -72,12 +73,12 @@ export function ReceiptCheckCard({ bill, result }: { bill: Bill; result: BillRes
               />
             ))}
         </View>
-      </Card>
+      </Notice>
     );
   }
 
   return (
-    <Card>
+    <Notice tone="warn">
       <AppText variant="strong">
         ⚠ The receipt is {gap} {direction}
       </AppText>
@@ -85,13 +86,15 @@ export function ReceiptCheckCard({ bill, result }: { bill: Bill; result: BillRes
         Check for a missing or mistyped item first. If the items are right, try the other VAT and
         service charge options.
       </AppText>
-      <Button
-        label="Check items"
-        variant="secondary"
-        onPress={() => router.dismissTo('/bill/items')}
-      />
-      <Button label="Check charges" variant="secondary" onPress={openCharges} />
-    </Card>
+      <ButtonRow>
+        <Button
+          label="Check items"
+          variant="secondary"
+          onPress={() => router.dismissTo('/bill/items')}
+        />
+        <Button label="Check charges" variant="secondary" onPress={openCharges} />
+      </ButtonRow>
+    </Notice>
   );
 }
 

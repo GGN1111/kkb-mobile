@@ -1,32 +1,60 @@
-import type { PropsWithChildren } from 'react';
-import { Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import type { PropsWithChildren, ReactNode } from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { fontSize, spacing, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
-type Props = PropsWithChildren<{ description: string }>;
+import { AppText } from './app-text';
 
-export function Screen({ description, children }: Props) {
+type Props = PropsWithChildren<{
+  description?: string;
+  /** Main actions, kept in reach at the bottom while the content scrolls. */
+  footer?: ReactNode;
+}>;
+
+export function Screen({ description, footer, children }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  // On iOS, contentInsetAdjustmentBehavior already covers the header and bottom safe area.
-  const bottomInset = Platform.OS === 'ios' ? 0 : insets.bottom;
+  // With a footer, the content never reaches the bottom edge. Without one, iOS adds the inset
+  // itself through contentInsetAdjustmentBehavior.
+  const contentInset = footer || Platform.OS === 'ios' ? 0 : insets.bottom;
 
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      automaticallyAdjustKeyboardInsets
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={[styles.content, { paddingBottom: bottomInset + spacing.lg }]}>
-      <Text style={[styles.description, { color: theme.textMuted }]}>{description}</Text>
-      {children}
-    </ScrollView>
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        style={styles.screen}
+        contentContainerStyle={[styles.content, { paddingBottom: contentInset + spacing.lg }]}>
+        {description && <AppText variant="lead">{description}</AppText>}
+        {children}
+      </ScrollView>
+      {footer && (
+        <View
+          style={[
+            styles.footer,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.border,
+              paddingBottom: Math.max(insets.bottom, spacing.md),
+            },
+          ]}>
+          {footer}
+        </View>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.md, gap: spacing.md },
-  description: { fontSize: fontSize.body },
+  screen: { flex: 1 },
+  content: { padding: spacing.md, gap: spacing.lg },
+  footer: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    gap: spacing.md,
+    borderTopWidth: 1,
+  },
 });

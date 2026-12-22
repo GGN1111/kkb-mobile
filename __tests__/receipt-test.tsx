@@ -5,6 +5,8 @@ import { Alert } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { deleteQrImage, getQrImageUri, saveQrImage } from '@/features/payment/qr-storage';
+import { computeBill } from '@/lib/calc';
+import { formatPesos } from '@/lib/money';
 import { useBillStore } from '@/store/bill-store';
 import { usePaymentStore } from '@/store/payment-store';
 import { useLoadStatus } from '@/store/persistence';
@@ -58,7 +60,8 @@ describe('receipt card', () => {
     for (const text of ['Manam', 'Ana', '₱1,220.00', 'Dina', '₱880.00', '₱2,100.00']) {
       expect(screen.getByText(text)).toBeTruthy();
     }
-    expect(screen.getByText(/Senior\/PWD discount \(20%\) -₱200\.00/)).toBeTruthy();
+    expect(screen.getByText('Senior/PWD discount (20%)')).toBeTruthy();
+    expect(screen.getByText('-₱200.00')).toBeTruthy();
 
     await press('Share card');
     await waitFor(() =>
@@ -105,6 +108,25 @@ describe('receipt card', () => {
     await waitFor(() => expect(screen.getByText(/could not be shared/)).toBeTruthy());
     expect(Sharing.shareAsync).not.toHaveBeenCalled();
     expect(button('Share card')).toBeEnabled();
+  });
+
+  test('uses the theme name when there is no restaurant', async () => {
+    store().setRestaurant('  ');
+    await open('/bill/receipt');
+    expect(screen.getByText('Barkada Food Trip')).toBeTruthy();
+  });
+
+  test('fits a barkada of 15, and the shown totals still add up', async () => {
+    for (let index = 0; index < 13; index++) store().addPerson(`Guest ${index}`);
+    const people = store().bill!.people;
+    store().updateItem(store().bill!.items[0]!.id, {
+      shares: Object.fromEntries(people.map(({ id }) => [id, 1])),
+    });
+    await open('/bill/receipt');
+    for (const { name } of people) expect(screen.getByText(name)).toBeTruthy();
+    const result = computeBill(store().bill!);
+    expect(result.people.reduce((sum, person) => sum + person.total, 0)).toBe(result.total);
+    expect(screen.getByText(formatPesos(result.total))).toBeTruthy();
   });
 
   test('returns to the summary when the bill is not ready', async () => {
