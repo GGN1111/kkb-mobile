@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppText } from '@/components/app-text';
 import { Avatar } from '@/components/avatar';
 import type { Bill, Person, PersonBreakdown } from '@/lib/calc';
+import { haptics } from '@/lib/haptics';
 import { formatPesos } from '@/lib/money';
 import { minTouchSize, spacing, useTheme } from '@/theme';
 
@@ -35,7 +37,10 @@ export function PersonSummary({ bill, person, index, breakdown }: Props) {
         accessibilityHint={isOpen ? 'Hides the math' : 'Shows the math'}
         accessibilityState={{ expanded: isOpen }}
         aria-expanded={isOpen}
-        onPress={() => setIsOpen(!isOpen)}
+        onPress={() => {
+          haptics.select();
+          setIsOpen(!isOpen);
+        }}
         style={styles.header}>
         <Avatar name={person.name} index={index} size={40} />
         <View style={styles.name}>
@@ -48,7 +53,9 @@ export function PersonSummary({ bill, person, index, breakdown }: Props) {
         <AppText variant="amount">{total}</AppText>
       </Pressable>
       {isOpen && (
-        <View style={[styles.details, { borderColor: theme.border }]}>
+        <Animated.View
+          entering={FadeIn.duration(220)}
+          style={[styles.details, { borderColor: theme.border }]}>
           {items.length === 0 && <AppText variant="muted">No items assigned.</AppText>}
           {items.map((line) => (
             <Line key={line.key} line={line} />
@@ -67,7 +74,7 @@ export function PersonSummary({ bill, person, index, breakdown }: Props) {
               Item prices already include {formatPesos(breakdown.vat)} VAT.
             </AppText>
           )}
-        </View>
+        </Animated.View>
       )}
     </View>
   );

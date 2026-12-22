@@ -10,9 +10,11 @@ import { SegmentedControl } from '@/components/option-group';
 import { Screen } from '@/components/screen';
 import { Sheet } from '@/components/sheet';
 import { TextField } from '@/components/text-field';
+import { SuggestedPeople } from '@/features/bill/suggested-people';
 import { withBill } from '@/features/bill/with-bill';
 import type { Bill, Person } from '@/lib/calc';
 import { confirmDelete } from '@/lib/confirm';
+import { haptics } from '@/lib/haptics';
 import { useBillStore } from '@/store/bill-store';
 import { spacing } from '@/theme';
 
@@ -35,6 +37,7 @@ function PeopleScreen({ bill }: { bill: Bill }) {
     const problem = findNameProblem(name, bill.people);
     setError(problem);
     if (problem) return false;
+    haptics.add();
     addPerson(name.trim());
     setName('');
     return true;
@@ -79,6 +82,7 @@ function PeopleScreen({ bill }: { bill: Bill }) {
           }}
         />
       </View>
+      <SuggestedPeople bill={bill} />
       {count === 0 ? (
         <EmptyState
           title="Sino'ng kasama?"
@@ -108,6 +112,7 @@ function PersonRow({ person, index, bill }: { person: Person; index: number; bil
 
   const remove = () => {
     if (!bill.items.some((item) => item.shares[person.id] !== undefined)) {
+      haptics.delete();
       removePerson(person.id);
       return;
     }

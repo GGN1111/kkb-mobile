@@ -8,6 +8,7 @@ Split a Philippine restaurant bill fairly, including shared dishes, VAT, service
 
 ## What it does
 
+- Suggests people from past food trips, so a regular group is one tap to add.
 - Splits each dish among the people who shared it, equally or by portion.
 - Handles prices with VAT included, VAT added on top, or no VAT, and service charge computed in different ways.
 - Applies the VAT exemption and 20% discount only to a Senior or PWD diner's own share.

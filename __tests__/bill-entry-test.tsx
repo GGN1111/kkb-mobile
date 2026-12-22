@@ -1,4 +1,4 @@
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 
 import { describeShares } from '@/features/bill/describe-shares';
@@ -15,7 +15,7 @@ const type = (label: string, text: string) =>
 const open = (initialUrl: string) => renderRouter('./src/app', { initialUrl });
 
 beforeEach(() => {
-  useBillStore.setState({ bill: null });
+  useBillStore.setState({ bill: null, trips: [] });
   useLoadStatus.setState({ bill: 'ready', payment: 'ready' });
   store().startBill();
 });
@@ -47,7 +47,9 @@ test("enters the plan's example A from start to finish", async () => {
   await press('Everyone');
   await press('Save item');
   expect(screen).toHavePathname('/bill/items');
-  expect(screen.getAllByText('₱4,480.00')).toHaveLength(2);
+  // The subtotal is labeled with its real value even while it counts up.
+  expect(screen.getByLabelText('₱4,480.00')).toBeTruthy();
+  await waitFor(() => expect(screen.getAllByText('₱4,480.00')).toHaveLength(2));
   expect(screen.getByText('Everyone')).toBeTruthy();
 
   store().updatePerson(bill().people[3]!.id, { type: 'pwd' });

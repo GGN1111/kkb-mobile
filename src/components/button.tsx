@@ -1,6 +1,14 @@
 import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { brand, displayFont, fontSize, minTouchSize, radius, spacing, useTheme } from '@/theme';
+
+const PRESSED_SCALE = 0.96;
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
@@ -18,13 +26,27 @@ export function Button({ label, variant = 'primary', plus = false, ...pressableP
     secondary: { background: theme.surface, border: theme.border, text: theme.text },
     danger: { background: 'transparent', border: 'transparent', text: theme.danger },
   }[variant];
+  const scale = useSharedValue(1);
+  const scaleStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} {...pressableProps}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      {...pressableProps}
+      onPressIn={(event) => {
+        scale.set(withTiming(PRESSED_SCALE, { duration: 80 }));
+        pressableProps.onPressIn?.(event);
+      }}
+      onPressOut={(event) => {
+        scale.set(withSpring(1, { duration: 300 }));
+        pressableProps.onPressOut?.(event);
+      }}>
       {({ pressed }) => (
-        <View
+        <Animated.View
           style={[
             styles.button,
+            scaleStyle,
             { backgroundColor: background, borderColor: border },
             pressed && styles.pressed,
             pressableProps.disabled && styles.disabled,
@@ -36,7 +58,7 @@ export function Button({ label, variant = 'primary', plus = false, ...pressableP
             </View>
           )}
           <Text style={[styles.label, { color: text }]}>{label}</Text>
-        </View>
+        </Animated.View>
       )}
     </Pressable>
   );
@@ -54,7 +76,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
   label: {
     flexShrink: 1,

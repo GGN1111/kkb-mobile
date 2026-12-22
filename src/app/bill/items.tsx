@@ -5,6 +5,7 @@ import { AppText } from '@/components/app-text';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { ButtonRow } from '@/components/button-row';
+import { CountingAmount } from '@/components/counting-amount';
 import { EmptyState } from '@/components/empty-state';
 import { LinkButton } from '@/components/link-button';
 import { Notice } from '@/components/notice';
@@ -30,7 +31,7 @@ function ItemsScreen({ bill }: { bill: Bill }) {
           {items.length > 0 && (
             <View style={styles.row}>
               <AppText variant="strong">Subtotal</AppText>
-              <AppText variant="amount">{formatPesos(itemsSubtotal(items))}</AppText>
+              <CountingAmount value={itemsSubtotal(items)} />
             </View>
           )}
           <ButtonRow>
@@ -55,7 +56,8 @@ function ItemsScreen({ bill }: { bill: Bill }) {
           message="Add each dish from the receipt, then choose who shared it."
         />
       ) : (
-        <Sheet>
+        // Dishes are added while the item editor is still closing.
+        <Sheet enterDelay={250}>
           {items.map((item) => (
             <ItemRow key={item.id} item={item} bill={bill} />
           ))}

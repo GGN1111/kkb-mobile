@@ -14,6 +14,7 @@ Phase 0 plan, 2026-12-22. This is the reference for all later phases.
 
 - One active bill, saved automatically and restored after the app closes
 - Past food trips, finished or not, kept on the phone (added in Phase 7)
+- One-tap adding of people from past trips, with their latest Senior/PWD setting (added in Phase 7)
 - People, each marked Regular, Senior, or PWD
 - Items with quantity and price, assigned to one, several, or all people
 - Unequal shares (for example, one person had 2 of 3 rice orders)
@@ -172,7 +173,7 @@ Home ──> Payment QR
 | Route | Purpose |
 |---|---|
 | `/` | Resume or start a bill; past food trips; payment QR |
-| `/bill/people` | Add names, set Regular/Senior/PWD |
+| `/bill/people` | Add names or people from past trips, set Regular/Senior/PWD |
 | `/bill/items` | Item list, running subtotal, unassigned warning |
 | `/bill/item/[id]` | Name, price, quantity, who shared it |
 | `/bill/charges` | VAT mode, service charge, receipt total |
@@ -181,7 +182,7 @@ Home ──> Payment QR
 | `/trip/[id]` | A finished trip's card, to share again, edit, or delete |
 | `/payment` | Display name and QR image |
 
-UX rules: one-handed use, large touch targets, numeric keypad for prices, an "Everyone" shortcut when assigning, confirmation before deleting, and never color alone to convey meaning.
+UX rules: one-handed use, large touch targets, numeric keypad for prices, an "Everyone" shortcut when assigning, confirmation before deleting, and never color alone to convey meaning. Vibration and motion only support what is on screen, and motion stops when the phone is set to reduce it.
 
 ## 6. Code structure
 

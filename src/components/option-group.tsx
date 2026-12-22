@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { LARGE_TEXT_SCALE, minTouchSize, radius, spacing, useTheme } from '@/theme';
 
 import { AppText } from './app-text';
@@ -30,7 +31,10 @@ export function OptionGroup<T extends string>({ label, options, value, onChange 
                 accessibilityHint={option.description}
                 accessibilityState={{ checked: isSelected }}
                 aria-checked={isSelected}
-                onPress={() => onChange(option.value)}
+                onPress={() => {
+                  haptics.select();
+                  onChange(option.value);
+                }}
                 style={styles.option}>
                 <View
                   style={[
@@ -76,7 +80,10 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             accessibilityLabel={`${label}: ${option.label}`}
             accessibilityState={{ checked: isSelected }}
             aria-checked={isSelected}
-            onPress={() => onChange(option.value)}
+            onPress={() => {
+              haptics.select();
+              onChange(option.value);
+            }}
             style={[
               styles.segment,
               !isStacked && styles.segmentEqual,

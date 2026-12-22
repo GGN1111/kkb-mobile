@@ -15,6 +15,7 @@ import { ToggleRow } from '@/components/toggle-row';
 import { withBill } from '@/features/bill/with-bill';
 import { itemTotal, type Bill, type Item, type Person } from '@/lib/calc';
 import { confirmDelete } from '@/lib/confirm';
+import { haptics } from '@/lib/haptics';
 import { formatPesos, MAX_AMOUNT, parsePesos } from '@/lib/money';
 import { useBillStore } from '@/store/bill-store';
 import { minTouchSize, spacing } from '@/theme';
@@ -62,6 +63,7 @@ function ItemEditor({ bill, item }: { bill: Bill; item: Item | undefined }) {
       discountEligible,
       shares,
     };
+    haptics.add();
     if (item) updateItem(item.id, values);
     else addItem(values);
     setSavedMessage(`Saved ${values.name}.`);
@@ -79,6 +81,11 @@ function ItemEditor({ bill, item }: { bill: Bill; item: Item | undefined }) {
     setShares({});
     setShowErrors(false);
     nameRef.current?.focus();
+  };
+
+  const changeShares = (update: (current: Item['shares']) => Item['shares']) => {
+    haptics.select();
+    setShares(update);
   };
 
   const everyone = Object.fromEntries(bill.people.map((person) => [person.id, 1]));
@@ -124,8 +131,8 @@ function ItemEditor({ bill, item }: { bill: Bill; item: Item | undefined }) {
       <View style={styles.section}>
         <AppText variant="heading">Who shared it?</AppText>
         <ButtonRow>
-          <Button label="Everyone" variant="secondary" onPress={() => setShares(everyone)} />
-          <Button label="Clear" variant="secondary" onPress={() => setShares({})} />
+          <Button label="Everyone" variant="secondary" onPress={() => changeShares(() => everyone)} />
+          <Button label="Clear" variant="secondary" onPress={() => changeShares(() => ({}))} />
         </ButtonRow>
         <Sheet>
           {bill.people.map((person, index) => (
@@ -209,7 +216,10 @@ function SharerRow({ person, index, weight, onChange }: SharerRowProps) {
         accessibilityLabel={person.name}
         accessibilityState={{ checked: isSelected }}
         aria-checked={isSelected}
-        onPress={() => onChange(isSelected ? undefined : 1)}
+        onPress={() => {
+          haptics.select();
+          onChange(isSelected ? undefined : 1);
+        }}
         style={styles.sharer}>
         <Avatar name={person.name} index={index} size={38} isChosen={isSelected} />
         <AppText variant={isSelected ? 'strong' : 'body'} style={styles.sharerName}>

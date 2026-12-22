@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { minTouchSize, spacing, useTheme } from '@/theme';
 
 import { AppText } from './app-text';
@@ -22,7 +23,10 @@ export function Stepper({ label, value, onChange, min = 1, max = 99 }: Props) {
         accessibilityRole="button"
         accessibilityLabel={`${action} ${label}`}
         disabled={isDisabled}
-        onPress={() => onChange(next)}
+        onPress={() => {
+          haptics.select();
+          onChange(next);
+        }}
         style={[
           styles.button,
           { borderColor: theme.border, backgroundColor: theme.surface },
